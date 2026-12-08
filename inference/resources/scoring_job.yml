@@ -1,0 +1,26 @@
+resources:
+  jobs:
+    churn_scoring:
+      name: churn_scoring
+      schedule:
+        quartz_cron_expression: "0 30 6 * * ?"
+        timezone_id: Europe/Paris
+      email_notifications:
+        on_failure:
+          - crm-data@example.com
+      tasks:
+        - task_key: score
+          notebook_task:
+            notebook_path: ../src/score.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              endpoint_name: ${var.endpoint_name}
+        - task_key: summary
+          depends_on:
+            - task_key: score
+          notebook_task:
+            notebook_path: ../src/summary.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}

@@ -1,0 +1,22 @@
+bundle:
+  name: churn_inference
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    default: main
+  schema:
+    default: churn
+  endpoint_name:
+    default: churn-endpoint
+
+targets:
+  dev:
+    mode: development
+    default: true
+  prod:
+    mode: production
+    variables:
+      schema: churn_prod
