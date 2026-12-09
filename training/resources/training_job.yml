@@ -1,18 +1,25 @@
 resources:
   jobs:
     churn_training:
+      email_notifications:
+        on_failure:
+          - "<team email>"
       name: churn_training
       schedule:
         quartz_cron_expression: "0 0 4 ? * SUN"
         timezone_id: Europe/Paris
       tasks:
         - task_key: generate_data
+          max_retries: 2
+          timeout_seconds: 660
           notebook_task:
             notebook_path: ../src/generate_data.py
             base_parameters:
               catalog: ${var.catalog}
               schema: ${var.schema}
         - task_key: features
+          max_retries: 2
+          timeout_seconds: 660
           depends_on:
             - task_key: generate_data
           notebook_task:
@@ -21,6 +28,8 @@ resources:
               catalog: ${var.catalog}
               schema: ${var.schema}
         - task_key: train
+          max_retries: 2
+          timeout_seconds: 660
           depends_on:
             - task_key: features
           notebook_task:
@@ -29,6 +38,8 @@ resources:
               catalog: ${var.catalog}
               schema: ${var.schema}
         - task_key: deploy_endpoint
+          max_retries: 2
+          timeout_seconds: 660
           depends_on:
             - task_key: train
           notebook_task:
