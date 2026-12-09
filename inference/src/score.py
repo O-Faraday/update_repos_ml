@@ -6,7 +6,7 @@
 
 # COMMAND ----------
 
-# MAGIC %pip install requests==2.31.0
+# MAGIC %pip install requests==2.34.2
 
 # COMMAND ----------
 
@@ -20,6 +20,7 @@ endpoint_name = dbutils.widgets.get("endpoint_name")
 # COMMAND ----------
 
 import json
+import time
 from datetime import datetime
 
 import pandas as pd
@@ -51,9 +52,17 @@ def build_features(df):
 
 def score(features):
     payload = {"dataframe_split": features.to_dict(orient="split")}
-    r = requests.post(url, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-                      data=json.dumps(payload))
-    return r.json()["predictions"]
+    # bounded retry with backoff: a transient endpoint failure should not fail the whole run
+    for attempt in range(3):
+        try:
+            r = requests.post(url, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+                              data=json.dumps(payload), timeout=30)
+            r.raise_for_status()
+            return r.json()["predictions"]
+        except requests.RequestException:
+            if attempt == 2:
+                raise
+            time.sleep(5 * 2 ** attempt)
 
 # COMMAND ----------
 
@@ -70,10 +79,13 @@ for start in range(0, len(customers), BATCH):
 
 customers["churn_prediction"] = predictions
 customers["at_risk"] = customers["churn_prediction"] >= THRESHOLD
-customers["scored_at"] = datetime.now()
+scored_at = datetime.now()
+customers["scored_at"] = scored_at
 
 # COMMAND ----------
 
-spark.createDataFrame(customers).write.mode("append").option("mergeSchema", "true") \
+# rerun-safe: replace only this scoring day's rows, earlier days are kept as history
+spark.createDataFrame(customers).write.mode("overwrite").option("mergeSchema", "true") \
+    .option("replaceWhere", f"CAST(scored_at AS DATE) = '{scored_at.date()}'") \
     .saveAsTable(f"{catalog}.{schema}.churn_predictions")
 print(f"{len(customers)} customers scored, {int(customers['at_risk'].sum())} at risk")
