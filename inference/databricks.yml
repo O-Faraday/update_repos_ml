@@ -20,3 +20,5 @@ targets:
     mode: production
     variables:
       schema: churn_prod
+    run_as:
+      service_principal_name: "<service principal application id>"
