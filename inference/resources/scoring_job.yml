@@ -10,6 +10,8 @@ resources:
           - crm-data@example.com
       tasks:
         - task_key: score
+          max_retries: 2
+          timeout_seconds: 600
           notebook_task:
             notebook_path: ../src/score.py
             base_parameters:
@@ -17,6 +19,8 @@ resources:
               schema: ${var.schema}
               endpoint_name: ${var.endpoint_name}
         - task_key: summary
+          max_retries: 2
+          timeout_seconds: 600
           depends_on:
             - task_key: score
           notebook_task:
