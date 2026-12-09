@@ -5,10 +5,6 @@
 
 # COMMAND ----------
 
-# MAGIC %pip install numpy==1.24.4 pandas==2.0.3
-
-# COMMAND ----------
-
 dbutils.widgets.text("catalog", "main")
 dbutils.widgets.text("schema", "churn")
 catalog = dbutils.widgets.get("catalog")

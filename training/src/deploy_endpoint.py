@@ -1,5 +1,5 @@
 # Databricks notebook source
-# MAGIC %pip install databricks-sdk==0.18.0 mlflow==2.9.2
+# MAGIC %pip install databricks-sdk==0.30.0
 
 # COMMAND ----------
 
@@ -17,14 +17,14 @@ endpoint_name = dbutils.widgets.get("endpoint_name")
 # COMMAND ----------
 
 from databricks.sdk import WorkspaceClient
-from databricks.sdk.service.serving import EndpointCoreConfigInput, ServedModelInput
+from databricks.sdk.service.serving import EndpointCoreConfigInput, ServedModelInput, ServedModelInputWorkloadSize
 from mlflow.tracking import MlflowClient
 
 model_name = f"{catalog}.{schema}.churn_model"
 version = MlflowClient(registry_uri="databricks-uc").get_model_version_by_alias(model_name, "champion").version
 
 w = WorkspaceClient()
-served = [ServedModelInput(model_name=model_name, model_version=version, workload_size="Small",
+served = [ServedModelInput(model_name=model_name, model_version=version, workload_size=ServedModelInputWorkloadSize.SMALL,
                            scale_to_zero_enabled=True)]
 
 # COMMAND ----------

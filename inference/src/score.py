@@ -6,7 +6,7 @@
 
 # COMMAND ----------
 
-# MAGIC %pip install requests==2.31.0 pandas==2.0.3
+# MAGIC %pip install requests==2.31.0
 
 # COMMAND ----------
 

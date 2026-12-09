@@ -1,5 +1,5 @@
 # Databricks notebook source
-# MAGIC %pip install scikit-learn==1.3.2 pandas==2.0.3 mlflow==2.9.2
+# MAGIC %pip install scikit-learn==1.5.2
 
 # COMMAND ----------
 

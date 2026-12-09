@@ -1,8 +1,4 @@
 # Databricks notebook source
-# MAGIC %pip install pandas==2.0.3
-
-# COMMAND ----------
-
 dbutils.widgets.text("catalog", "main")
 dbutils.widgets.text("schema", "churn")
 catalog = dbutils.widgets.get("catalog")
