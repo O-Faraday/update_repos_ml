@@ -1,5 +1,5 @@
 # Databricks notebook source
-# MAGIC %pip install scikit-learn==1.5.2
+# MAGIC %pip install scikit-learn==1.9.1
 
 # COMMAND ----------
 
