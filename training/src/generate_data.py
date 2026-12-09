@@ -19,7 +19,7 @@ schema = dbutils.widgets.get("schema")
 import numpy as np
 import pandas as pd
 
-N = 20000
+N = 1000
 rng = np.random.default_rng(42)
 
 first_names = ["Alice", "Bruno", "Chloe", "David", "Emma", "Farid", "Gabriel", "Hugo", "Ines", "Jules", "Lea", "Louis"]
