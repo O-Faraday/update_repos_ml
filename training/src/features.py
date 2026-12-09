@@ -12,9 +12,10 @@ from churn.features import build_features
 
 customers = spark.table(f"{catalog}.{schema}.customers").toPandas()
 features = build_features(customers)
-features["snapshot_date"] = datetime.now().strftime("%Y-%m-%d")
+snapshot_date = datetime.now().strftime("%Y-%m-%d")
+features["snapshot_date"] = snapshot_date
 
 # COMMAND ----------
 
-spark.createDataFrame(features).write.mode("append").saveAsTable(f"{catalog}.{schema}.churn_features")
+spark.createDataFrame(features).write.mode("overwrite").option("replaceWhere", f"snapshot_date = '{snapshot_date}'").saveAsTable(f"{catalog}.{schema}.churn_features")
 display(features.head(20))
