@@ -52,7 +52,7 @@ def build_features(df):
 def score(features):
     payload = {"dataframe_split": features.to_dict(orient="split")}
     r = requests.post(url, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-                      data=json.dumps(payload))
+                      data=json.dumps(payload), timeout=120)
     return r.json()["predictions"]
 
 # COMMAND ----------

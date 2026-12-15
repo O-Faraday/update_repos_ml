@@ -24,6 +24,7 @@ last_names = ["Martin", "Bernard", "Dubois", "Thomas", "Robert", "Richard", "Pet
 customer_id = np.arange(1, N + 1)
 first = rng.choice(first_names, N)
 last = rng.choice(last_names, N)
+# SYNTHETIC ONLY: fake names and emails on the reserved example.com domain (RFC 2606). Do not reuse this pattern for real CRM data.
 email = [f"{f.lower()}.{l.lower()}{i}@example.com" for f, l, i in zip(first, last, customer_id)]
 tenure_months = rng.integers(1, 120, N)
 plan = rng.choice(["basic", "standard", "premium"], N, p=[0.5, 0.35, 0.15])

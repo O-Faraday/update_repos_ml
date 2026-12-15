@@ -10,6 +10,10 @@ resources:
           - crm-data@example.com
       tasks:
         - task_key: score
+          max_retries: 2
+          min_retry_interval_millis: 300000
+          retry_on_timeout: false
+          timeout_seconds: 3600
           notebook_task:
             notebook_path: ../src/score.py
             base_parameters:
@@ -19,6 +23,10 @@ resources:
         - task_key: summary
           depends_on:
             - task_key: score
+          max_retries: 2
+          min_retry_interval_millis: 300000
+          retry_on_timeout: false
+          timeout_seconds: 1800
           notebook_task:
             notebook_path: ../src/summary.py
             base_parameters:

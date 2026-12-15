@@ -2,11 +2,17 @@ resources:
   jobs:
     churn_training:
       name: churn_training
+      email_notifications:
+        on_failure:
+          - <failure alert address>
       schedule:
         quartz_cron_expression: "0 0 4 ? * SUN"
         timezone_id: Europe/Paris
       tasks:
         - task_key: generate_data
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          timeout_seconds: 3600
           notebook_task:
             notebook_path: ../src/generate_data.py
             base_parameters:
@@ -15,6 +21,9 @@ resources:
         - task_key: features
           depends_on:
             - task_key: generate_data
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          timeout_seconds: 3600
           notebook_task:
             notebook_path: ../src/features.py
             base_parameters:
@@ -23,6 +32,9 @@ resources:
         - task_key: train
           depends_on:
             - task_key: features
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          timeout_seconds: 7200
           notebook_task:
             notebook_path: ../src/train.py
             base_parameters:
@@ -31,6 +43,9 @@ resources:
         - task_key: deploy_endpoint
           depends_on:
             - task_key: train
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          timeout_seconds: 3600
           notebook_task:
             notebook_path: ../src/deploy_endpoint.py
             base_parameters:

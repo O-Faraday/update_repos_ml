@@ -3,6 +3,11 @@ dbutils.widgets.text("catalog", "main")
 dbutils.widgets.text("schema", "churn")
 catalog = dbutils.widgets.get("catalog")
 schema = dbutils.widgets.get("schema")
+# Only plain identifiers may be interpolated into the SQL below.
+import re
+for _name in (catalog, schema):
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", _name):
+        raise ValueError(f"Invalid catalog/schema name: {_name!r}")
 
 # COMMAND ----------
 
