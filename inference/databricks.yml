@@ -18,5 +18,7 @@ targets:
     default: true
   prod:
     mode: production
+    run_as:
+      service_principal_name: <application id>
     variables:
       schema: churn_prod
