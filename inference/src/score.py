@@ -20,6 +20,7 @@ endpoint_name = dbutils.widgets.get("endpoint_name")
 # COMMAND ----------
 
 import json
+import time
 from datetime import datetime
 
 import pandas as pd
@@ -52,7 +53,8 @@ def build_features(df):
 def score(features):
     payload = {"dataframe_split": features.to_dict(orient="split")}
     r = requests.post(url, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-                      data=json.dumps(payload))
+                      data=json.dumps(payload), timeout=60)
+    r.raise_for_status()
     return r.json()["predictions"]
 
 # COMMAND ----------
@@ -66,7 +68,14 @@ customers = spark.sql(f"""
 predictions = []
 for start in range(0, len(customers), BATCH):
     batch = customers.iloc[start:start + BATCH]
-    predictions += score(build_features(batch))
+    for attempt in range(3):
+        try:
+            predictions += score(build_features(batch))
+            break
+        except requests.RequestException:
+            if attempt == 2:
+                raise  # endpoint still failing after 3 tries: fail the task
+            time.sleep(5 * 2 ** attempt)
 
 customers["churn_prediction"] = predictions
 customers["at_risk"] = customers["churn_prediction"] >= THRESHOLD
